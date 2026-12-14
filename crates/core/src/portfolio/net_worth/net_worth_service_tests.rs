@@ -749,7 +749,6 @@ impl MockValuationRepository {
     }
 }
 
-#[async_trait]
 /// Per account, the first stored valuation with negative cash (`cash_only`), or with
 /// negative cash or total value, as the SQLite repository answers both queries.
 fn first_negative_valuations(
@@ -778,6 +777,7 @@ fn first_negative_valuations(
         .collect()
 }
 
+#[async_trait]
 impl ValuationRepositoryTrait for MockValuationRepository {
     async fn replace_valuations_for_account(
         &self,
@@ -871,14 +871,22 @@ impl ValuationRepositoryTrait for MockValuationRepository {
         &self,
         account_ids: &[String],
     ) -> Result<Vec<NegativeBalanceInfo>> {
-        Ok(first_negative_valuations(&self.valuations, account_ids, false))
+        Ok(first_negative_valuations(
+            &self.valuations,
+            account_ids,
+            false,
+        ))
     }
 
     fn get_accounts_with_negative_cash(
         &self,
         account_ids: &[String],
     ) -> Result<Vec<NegativeBalanceInfo>> {
-        Ok(first_negative_valuations(&self.valuations, account_ids, true))
+        Ok(first_negative_valuations(
+            &self.valuations,
+            account_ids,
+            true,
+        ))
     }
 }
 
@@ -1615,11 +1623,11 @@ async fn test_cash_with_a_missing_rate_is_not_classified_as_borrowing() {
 
     let result = service.get_net_worth(date).await.unwrap();
     assert_eq!(result.liabilities.total, Decimal::ZERO);
-    assert!(result
-        .liabilities
-        .breakdown
-        .iter()
-        .all(|item| !item.asset_id.as_deref().unwrap_or("").starts_with("BORROWING:")));
+    assert!(result.liabilities.breakdown.iter().all(|item| !item
+        .asset_id
+        .as_deref()
+        .unwrap_or("")
+        .starts_with("BORROWING:")));
     assert!(!result.missing_fx.is_empty());
 }
 
