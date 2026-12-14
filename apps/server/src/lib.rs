@@ -7,6 +7,7 @@ mod domain_events;
 pub mod error;
 pub mod events;
 pub mod features;
+mod ingest_worker;
 mod main_lib;
 pub mod mcp;
 pub mod models;
