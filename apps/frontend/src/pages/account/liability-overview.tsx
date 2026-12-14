@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { searchActivities } from "@/adapters";
 import { HistoryChart, type HistoryChartData } from "@/components/history-chart";
 import { PrivacyToggle } from "@/components/privacy-toggle";
+import { SelectedRangeChip } from "@/components/selected-range-chip";
 import { formatZonedDateKey } from "@/features/spending/lib/timezone";
 import { useLiabilities } from "@/hooks/use-liabilities";
 import { isAllTimeStartDate } from "@/lib/performance-date-range";
@@ -101,19 +102,28 @@ export function LiabilityOverview({
   accountId,
   currency,
   dateFrom,
+  dateTo,
   timezone,
   interval,
   onIntervalSelect,
+  customRange,
+  onSelectRange,
+  onClearRange,
 }: {
   accountId: string;
   currency: string;
   /** Start of the selected period; undefined for all time. */
   dateFrom: Date | undefined;
+  /** End of the selected period; undefined runs to today. */
+  dateTo?: Date;
   /** The app timezone, which decides the day each activity and "today" fall on. */
   timezone?: string;
-  /** The interval button shown as picked. */
-  interval: TimePeriod;
+  /** The interval button shown as picked; null while a dragged period is shown. */
+  interval: TimePeriod | null;
   onIntervalSelect: (code: TimePeriod) => void;
+  customRange?: { from: string; to: string } | null;
+  onSelectRange?: (from: string, to: string) => void;
+  onClearRange?: () => void;
 }) {
   const { t } = useTranslation();
   const {
@@ -152,10 +162,10 @@ export function LiabilityOverview({
     () =>
       periodSeries(history, {
         from: dateFrom ? formatDateISO(dateFrom) : undefined,
-        end: formatZonedDateKey(new Date(), timezone),
+        end: dateTo ? formatDateISO(dateTo) : formatZonedDateKey(new Date(), timezone),
         startsFromNothing: Boolean(dateFrom && !isAllTimeStartDate(dateFrom)),
       }),
-    [history, dateFrom, timezone],
+    [history, dateFrom, dateTo, timezone],
   );
 
   const lastPoint = chartData.at(-1);
@@ -196,6 +206,14 @@ export function LiabilityOverview({
       </CardHeader>
       <CardContent className="p-0">
         <div className="relative h-72 w-full">
+          {customRange && onClearRange && (
+            <SelectedRangeChip
+              from={customRange.from}
+              to={customRange.to}
+              onClear={onClearRange}
+              className="absolute end-3 top-2 z-10"
+            />
+          )}
           {/* Owed is drawn red; only a credit balance, below zero, is green. */}
           <HistoryChart
             data={chartData}
@@ -204,6 +222,7 @@ export function LiabilityOverview({
             negativeColor="var(--gain)"
             valueLabel={t("account:liability_overview.owed")}
             hideNetContribution
+            onSelectRange={onSelectRange}
           />
           <IntervalSelector
             className="relative start-0 end-0 bottom-10 z-10"
