@@ -856,7 +856,10 @@ impl NetWorthService {
 
             // Only a fully converted balance can be confirmed as borrowed.
             let total_base: Decimal = base_rows.iter().map(|(_, value)| *value).sum();
-            if cash_complete && rows_complete && net_cash < Decimal::ZERO && total_base < Decimal::ZERO
+            if cash_complete
+                && rows_complete
+                && net_cash < Decimal::ZERO
+                && total_base < Decimal::ZERO
             {
                 // One row per account, keyed like the history so its trend lines up.
                 valuations.push(ValuationInfo {
