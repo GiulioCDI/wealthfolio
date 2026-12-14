@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useAccounts } from "@/hooks/use-accounts";
-import { useNetWorth } from "@/hooks/use-alternative-assets";
+import { useAlternativeHoldings, useNetWorth } from "@/hooks/use-alternative-assets";
 import { isLiabilityAccountType } from "@/lib/constants";
 import {
   BORROWING_KEY_PREFIX,
@@ -9,6 +9,26 @@ import {
 } from "@/pages/net-worth/components/utils";
 
 export type LiabilityKind = "creditCard" | "loan" | "borrowing";
+
+/** Liability asset subtypes with their own label (`asset:altContent.liabilityType.*`). */
+const LIABILITY_SUBTYPES = new Set([
+  "mortgage",
+  "auto_loan",
+  "student_loan",
+  "credit_card",
+  "personal_loan",
+  "heloc",
+]);
+
+/**
+ * Label key for a liability's tag: its asset subtype (Mortgage, HELOC, ...) when it has one,
+ * otherwise its kind (Credit card, Loan, Margin / credit line).
+ */
+export function liabilityLabelKey(item: LiabilityItem, kindKeys: Record<LiabilityKind, string>) {
+  return item.liabilityType
+    ? `asset:altContent.liabilityType.${item.liabilityType}`
+    : kindKeys[item.kind];
+}
 
 export interface LiabilityItem {
   /**
@@ -22,6 +42,8 @@ export interface LiabilityItem {
   owed: number;
   /** Page that lists the liability's transactions or valuations. */
   path: string;
+  /** Subtype of a liability asset, such as `mortgage` or `heloc`, when it has a label. */
+  liabilityType?: string;
 }
 
 /**
@@ -42,7 +64,17 @@ export function useLiabilities(options: { asOf?: string } = {}) {
     asOf ? { date: asOf } : undefined,
   );
 
+  const { data: holdings } = useAlternativeHoldings();
+
   const items = useMemo((): LiabilityItem[] => {
+    const subtypeById = new Map<string, string>();
+    for (const holding of holdings ?? []) {
+      const subtype = holding.metadata?.sub_type ?? holding.metadata?.liability_type;
+      if (typeof subtype === "string" && LIABILITY_SUBTYPES.has(subtype)) {
+        subtypeById.set(holding.id, subtype);
+      }
+    }
+
     const breakdown = netWorth?.liabilities?.breakdown ?? [];
     const owedByKey = new Map(
       breakdown
@@ -71,12 +103,13 @@ export function useLiabilities(options: { asOf?: string } = {}) {
         kind: item.assetId!.startsWith(BORROWING_KEY_PREFIX) ? "borrowing" : "loan",
         owed: Number(item.value),
         path: liabilityDetailPath(item.assetId!),
+        liabilityType: subtypeById.get(item.assetId!),
       }));
 
     return [...cards, ...others]
       .filter((item) => !asOf || item.owed > 0)
       .sort((a, b) => b.owed - a.owed || a.name.localeCompare(b.name));
-  }, [accounts, netWorth, asOf]);
+  }, [accounts, netWorth, holdings, asOf]);
 
   const totalOwed = useMemo(() => items.reduce((sum, item) => sum + item.owed, 0), [items]);
 
