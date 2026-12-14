@@ -16,12 +16,19 @@ vi.mock("@/hooks/use-accounts", () => ({
 }));
 
 vi.mock("@/hooks/use-alternative-assets", () => ({
+  useAlternativeHoldings: () => ({
+    data: [
+      { id: "home-loan", kind: "liability", metadata: { sub_type: "mortgage" } },
+      { id: "heloc-1", kind: "liability", metadata: { liability_type: "heloc" } },
+      { id: "loan-1", kind: "liability", metadata: { sub_type: "other" } },
+    ],
+  }),
   useNetWorth: () => ({
     isLoading: false,
     data: {
       currency: "CAD",
       liabilities: {
-        total: 5450,
+        total: 255450,
         breakdown: [
           {
             category: "liability",
@@ -30,6 +37,8 @@ vi.mock("@/hooks/use-alternative-assets", () => ({
             assetId: "CREDIT_CARD:amex",
           },
           { category: "liability", name: "Car loan", value: 5000, assetId: "loan-1" },
+          { category: "liability", name: "Home", value: 240000, assetId: "home-loan" },
+          { category: "liability", name: "Home equity line", value: 10000, assetId: "heloc-1" },
           {
             category: "liability",
             name: "Margin account",
@@ -47,6 +56,22 @@ describe("useLiabilities", () => {
     const { result } = renderHook(() => useLiabilities());
 
     expect(result.current.items).toEqual([
+      {
+        key: "home-loan",
+        name: "Home",
+        kind: "loan",
+        owed: 240000,
+        path: "/holdings/home-loan",
+        liabilityType: "mortgage",
+      },
+      {
+        key: "heloc-1",
+        name: "Home equity line",
+        kind: "loan",
+        owed: 10000,
+        path: "/holdings/heloc-1",
+        liabilityType: "heloc",
+      },
       { key: "loan-1", name: "Car loan", kind: "loan", owed: 5000, path: "/holdings/loan-1" },
       {
         key: "BORROWING:margin",
@@ -70,7 +95,7 @@ describe("useLiabilities", () => {
         path: "/accounts/neo",
       },
     ]);
-    expect(result.current.totalOwed).toBeCloseTo(5450);
+    expect(result.current.totalOwed).toBeCloseTo(255450);
     expect(result.current.currency).toBe("CAD");
   });
 });

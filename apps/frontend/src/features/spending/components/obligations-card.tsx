@@ -1,16 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-import { useLiabilities } from "@/hooks/use-liabilities";
+import { liabilityLabelKey, useLiabilities } from "@/hooks/use-liabilities";
 import { formatDateISO } from "@/lib/utils";
 import { Icons, PrivacyAmount, Skeleton, useDateFormatting } from "@wealthfolio/ui";
 
 import type { Palette } from "../lib/theme";
 
 const KIND_LABEL_KEYS = {
-  creditCard: "creditCard",
-  loan: "loan",
-  borrowing: "borrowing",
+  creditCard: "spending:obligationsCard.creditCard",
+  loan: "spending:obligationsCard.loan",
+  borrowing: "spending:obligationsCard.borrowing",
 } as const;
 
 const CARD_CLASS = "border-border/40 bg-card/70 rounded-xl border p-4 backdrop-blur-xl md:p-5";
@@ -109,7 +109,7 @@ export function ObligationsCard({
               <span className="min-w-0 flex-1">
                 <span className="text-foreground block truncate">{item.name}</span>
                 <span className="text-muted-foreground/80 text-2xs block">
-                  {t(`spending:obligationsCard.${KIND_LABEL_KEYS[item.kind]}`)}
+                  {t(liabilityLabelKey(item, KIND_LABEL_KEYS))}
                 </span>
               </span>
               <span className="shrink-0 text-end tabular-nums">

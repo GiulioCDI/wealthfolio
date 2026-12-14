@@ -1,4 +1,4 @@
-import { useLiabilities, type LiabilityItem } from "@/hooks/use-liabilities";
+import { liabilityLabelKey, useLiabilities, type LiabilityItem } from "@/hooks/use-liabilities";
 import { useSettingsContext } from "@/lib/settings-provider";
 import { cn } from "@/lib/utils";
 import { PrivacyAmount } from "@wealthfolio/ui";
@@ -9,9 +9,9 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 const KIND_LABEL_KEYS = {
-  creditCard: "credit_card",
-  loan: "loan",
-  borrowing: "borrowing",
+  creditCard: "dashboard:liabilities.credit_card",
+  loan: "dashboard:liabilities.loan",
+  borrowing: "dashboard:liabilities.borrowing",
 } as const;
 
 function OwedAmount({ value, currency }: { value: number; currency: string }) {
@@ -49,7 +49,7 @@ function LiabilityRow({
       <div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-1.5">
         <h3 className="truncate text-base leading-tight font-semibold">{item.name}</h3>
         <p className="text-muted-foreground truncate text-sm">
-          {t(`dashboard:liabilities.${KIND_LABEL_KEYS[item.kind]}`)}
+          {t(liabilityLabelKey(item, KIND_LABEL_KEYS))}
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-2 md:gap-3">

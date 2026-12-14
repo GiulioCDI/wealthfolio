@@ -29,13 +29,24 @@ const liabilities = vi.hoisted(() => ({
       path: "/accounts/neo",
     },
     { key: "loan-1", name: "Car loan", kind: "loan", owed: 5000, path: "/holdings/loan-1" },
+    {
+      key: "home-loan",
+      name: "Home",
+      kind: "loan",
+      owed: 240000,
+      path: "/holdings/home-loan",
+      liabilityType: "mortgage",
+    },
   ],
-  totalOwed: 5150,
+  totalOwed: 245150,
   currency: "CAD",
   isLoading: false,
 }));
 
-vi.mock("@/hooks/use-liabilities", () => ({ useLiabilities: () => liabilities }));
+vi.mock("@/hooks/use-liabilities", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-liabilities")>()),
+  useLiabilities: () => liabilities,
+}));
 
 function renderSummary(grouped: boolean) {
   return render(
@@ -50,7 +61,7 @@ describe("LiabilitiesSummary", () => {
     renderSummary(true);
 
     expect(screen.getByText("Liabilities")).toBeInTheDocument();
-    expect(screen.getByText("5150.00")).toBeInTheDocument();
+    expect(screen.getByText("245150.00")).toBeInTheDocument();
     expect(screen.queryAllByTestId("liability-row")).toHaveLength(0);
 
     fireEvent.click(screen.getByRole("button"));
@@ -60,6 +71,7 @@ describe("LiabilitiesSummary", () => {
       "/accounts/amex",
       "/accounts/neo",
       "/holdings/loan-1",
+      "/holdings/home-loan",
     ]);
   });
 
@@ -67,9 +79,10 @@ describe("LiabilitiesSummary", () => {
     renderSummary(false);
 
     const rows = screen.getAllByTestId("liability-row");
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(4);
     expect(rows[1]).toHaveTextContent("Neo Financial");
     expect(rows[1]).toHaveTextContent("Paid off");
     expect(rows[2]).toHaveTextContent("Loan");
+    expect(rows[3]).toHaveTextContent("Mortgage");
   });
 });
