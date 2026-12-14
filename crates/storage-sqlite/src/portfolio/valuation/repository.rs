@@ -333,61 +333,14 @@ impl ValuationRepositoryTrait for ValuationRepository {
         &self,
         input_account_ids: &[String],
     ) -> Result<Vec<NegativeBalanceInfo>> {
-        if input_account_ids.is_empty() {
-            return Ok(Vec::new());
-        }
-        let mut conn = get_connection(&self.pool)?;
-        let placeholders: String = input_account_ids
-            .iter()
-            .map(|_| "?")
-            .collect::<Vec<&str>>()
-            .join(", ");
-        // SQLite returns non-aggregated columns from the row that determines MIN().
-        let sql = format!(
-            "SELECT account_id, MIN(valuation_date) AS first_negative_date, \
-             cash_balance, total_value, account_currency \
-             FROM daily_account_valuation \
-             WHERE (CAST(cash_balance AS REAL) < 0 OR CAST(total_value AS REAL) < 0) \
-             AND account_id IN ({}) \
-             GROUP BY account_id",
-            placeholders
-        );
-        let mut query_builder = sql_query(sql).into_boxed::<Sqlite>();
-        for acc_id in input_account_ids {
-            query_builder = query_builder.bind::<Text, _>(acc_id);
-        }
-        #[derive(QueryableByName)]
-        struct NegativeBalanceRow {
-            #[diesel(sql_type = diesel::sql_types::Text, column_name = "account_id")]
-            acc_id: String,
-            #[diesel(sql_type = diesel::sql_types::Text, column_name = "first_negative_date")]
-            neg_date: String,
-            #[diesel(sql_type = diesel::sql_types::Text, column_name = "cash_balance")]
-            cash_bal: String,
-            #[diesel(sql_type = diesel::sql_types::Text, column_name = "total_value")]
-            total_val: String,
-            #[diesel(sql_type = diesel::sql_types::Text, column_name = "account_currency")]
-            acc_currency: String,
-        }
-        let rows: Vec<NegativeBalanceRow> = query_builder
-            .load::<NegativeBalanceRow>(&mut conn)
-            .map_err(StorageError::from)?;
-        let result = rows
-            .into_iter()
-            .filter_map(|r| {
-                let date = NaiveDate::parse_from_str(&r.neg_date, "%Y-%m-%d").ok()?;
-                let cash = r.cash_bal.parse::<rust_decimal::Decimal>().ok()?;
-                let total = r.total_val.parse::<rust_decimal::Decimal>().ok()?;
-                Some(NegativeBalanceInfo {
-                    account_id: r.acc_id,
-                    first_negative_date: date,
-                    cash_balance: cash,
-                    total_value: total,
-                    account_currency: r.acc_currency,
-                })
-            })
-            .collect();
-        Ok(result)
+        self.first_negative_dates(input_account_ids, false)
+    }
+
+    fn get_accounts_with_negative_cash(
+        &self,
+        input_account_ids: &[String],
+    ) -> Result<Vec<NegativeBalanceInfo>> {
+        self.first_negative_dates(input_account_ids, true)
     }
 
     fn get_valuations_on_date(
@@ -606,5 +559,76 @@ mod tests {
                 ("unfunded_buy", date(2), Decimal::from(-1000), Decimal::ZERO),
             ]
         );
+    }
+}
+
+impl ValuationRepository {
+    /// Per account, the first valuation day with negative cash (`cash_only`) or with
+    /// negative cash or total value.
+    fn first_negative_dates(
+        &self,
+        input_account_ids: &[String],
+        cash_only: bool,
+    ) -> Result<Vec<NegativeBalanceInfo>> {
+        if input_account_ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut conn = get_connection(&self.pool)?;
+        let placeholders: String = input_account_ids
+            .iter()
+            .map(|_| "?")
+            .collect::<Vec<&str>>()
+            .join(", ");
+        let negative_condition = if cash_only {
+            "CAST(cash_balance AS REAL) < 0"
+        } else {
+            "CAST(cash_balance AS REAL) < 0 OR CAST(total_value AS REAL) < 0"
+        };
+        // SQLite returns non-aggregated columns from the row that determines MIN().
+        let sql = format!(
+            "SELECT account_id, MIN(valuation_date) AS first_negative_date, \
+             cash_balance, total_value, account_currency \
+             FROM daily_account_valuation \
+             WHERE ({}) \
+             AND account_id IN ({}) \
+             GROUP BY account_id",
+            negative_condition, placeholders
+        );
+        let mut query_builder = sql_query(sql).into_boxed::<Sqlite>();
+        for acc_id in input_account_ids {
+            query_builder = query_builder.bind::<Text, _>(acc_id);
+        }
+        #[derive(QueryableByName)]
+        struct NegativeBalanceRow {
+            #[diesel(sql_type = diesel::sql_types::Text, column_name = "account_id")]
+            acc_id: String,
+            #[diesel(sql_type = diesel::sql_types::Text, column_name = "first_negative_date")]
+            neg_date: String,
+            #[diesel(sql_type = diesel::sql_types::Text, column_name = "cash_balance")]
+            cash_bal: String,
+            #[diesel(sql_type = diesel::sql_types::Text, column_name = "total_value")]
+            total_val: String,
+            #[diesel(sql_type = diesel::sql_types::Text, column_name = "account_currency")]
+            acc_currency: String,
+        }
+        let rows: Vec<NegativeBalanceRow> = query_builder
+            .load::<NegativeBalanceRow>(&mut conn)
+            .map_err(StorageError::from)?;
+        let result = rows
+            .into_iter()
+            .filter_map(|r| {
+                let date = NaiveDate::parse_from_str(&r.neg_date, "%Y-%m-%d").ok()?;
+                let cash = r.cash_bal.parse::<rust_decimal::Decimal>().ok()?;
+                let total = r.total_val.parse::<rust_decimal::Decimal>().ok()?;
+                Some(NegativeBalanceInfo {
+                    account_id: r.acc_id,
+                    first_negative_date: date,
+                    cash_balance: cash,
+                    total_value: total,
+                    account_currency: r.acc_currency,
+                })
+            })
+            .collect();
+        Ok(result)
     }
 }

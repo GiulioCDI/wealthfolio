@@ -16,6 +16,7 @@ import {
   deriveChange,
   formatChangePercent,
   hadBalanceBefore,
+  liabilityAccountId,
   seriesFor,
   type Change,
   type ParsedHistoryPoint,
@@ -146,6 +147,12 @@ export function BreakdownTable({
   // A clicked row expands in place to preview its largest items.
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
   const toggle = (key: string) => setExpandedKey((current) => (current === key ? null : key));
+  // A row with something to preview (a card's or margin account's transactions, or the items
+  // in a category) expands; a row without (investments, a loan) opens its details directly.
+  const activate = (selected: SelectedCategory) =>
+    (selected.isLiability && liabilityAccountId(selected.key)) || selected.children.length > 0
+      ? toggle(selected.key)
+      : onSelect(selected);
   const preview = (selected: SelectedCategory) =>
     expandedKey === selected.key ? (
       <RowPreview
@@ -234,7 +241,7 @@ export function BreakdownTable({
                         }
                         currency={currency}
                         expanded={expandedKey === selected.key}
-                        onClick={() => toggle(selected.key)}
+                        onClick={() => activate(selected)}
                       />
                       {preview(selected)}
                     </Fragment>
@@ -316,7 +323,7 @@ export function BreakdownTable({
                           }
                           currency={currency}
                           expanded={!!selected && expandedKey === selected.key}
-                          onClick={selected ? () => toggle(selected.key) : undefined}
+                          onClick={selected ? () => activate(selected) : undefined}
                         />
                         {selected && preview(selected)}
                       </Fragment>

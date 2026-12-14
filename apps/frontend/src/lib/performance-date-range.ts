@@ -4,7 +4,7 @@ const ALL_TIME_YEAR = 1970;
 const ALL_TIME_MONTH_INDEX = 0;
 const ALL_TIME_DAY = 1;
 
-function isAllTimeStartDate(date: Date): boolean {
+export function isAllTimeStartDate(date: Date): boolean {
   // UI controls build the 1970 sentinel with both local and ISO constructors.
   return (
     (date.getFullYear() === ALL_TIME_YEAR &&
