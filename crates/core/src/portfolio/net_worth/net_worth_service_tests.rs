@@ -1710,7 +1710,13 @@ async fn test_unvalued_position_does_not_confirm_snapshot_borrowing() {
         vec![create_test_asset("SAP", AssetKind::Investment, "EUR")],
         vec![create_test_snapshot(
             "acc1",
-            vec![create_test_position("acc1", "SAP", dec!(1), dec!(50), "EUR")],
+            vec![create_test_position(
+                "acc1",
+                "SAP",
+                dec!(1),
+                dec!(50),
+                "EUR",
+            )],
             HashMap::from([("USD".to_string(), dec!(-100))]),
         )],
         vec![create_test_quote("SAP", dec!(50), date, "EUR")],
