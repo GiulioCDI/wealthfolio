@@ -1535,8 +1535,16 @@ async fn test_mixed_currency_cash_is_classified_by_netted_balance_on_both_paths(
 
         let result = service.get_net_worth(date).await.unwrap();
         assert_eq!(result.net_worth, dec!(500), "stored={use_stored_valuation}");
-        assert_eq!(result.liabilities.total, Decimal::ZERO, "stored={use_stored_valuation}");
-        assert_eq!(get_category_value(&result, "cash"), dec!(500), "stored={use_stored_valuation}");
+        assert_eq!(
+            result.liabilities.total,
+            Decimal::ZERO,
+            "stored={use_stored_valuation}"
+        );
+        assert_eq!(
+            get_category_value(&result, "cash"),
+            dec!(500),
+            "stored={use_stored_valuation}"
+        );
     }
 }
 
