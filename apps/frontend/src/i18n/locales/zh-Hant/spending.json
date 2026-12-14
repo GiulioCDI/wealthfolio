@@ -1115,5 +1115,16 @@
     "saveCategoryFirst": "請先儲存類別，再修改類型或帳戶。",
     "typeNotForAccount": "此帳戶不支援該類型。",
     "amountRequired": "金額為必填欄位。"
+  },
+  "obligationsCard": {
+    "title": "待還款項",
+    "totalOwed": "欠款總額",
+    "creditCard": "信用卡",
+    "loan": "貸款",
+    "paidOff": "已還清",
+    "borrowing": "保證金 / 信用額度",
+    "owedToday": "今日欠款",
+    "owedOn": "{{date}} 欠款",
+    "nothingOwed": "本期末沒有欠款。"
   }
 }

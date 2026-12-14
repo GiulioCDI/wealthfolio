@@ -11,6 +11,7 @@ import { useValuationHistory } from "@/hooks/use-valuation-history";
 import { HoldingType, isAlternativeAssetKind } from "@/lib/constants";
 import { performancePeriodPnl, performanceSummaryReturn } from "@/lib/performance";
 import { QueryKeys } from "@/lib/query-keys";
+import { parseLocalDate } from "@/lib/utils";
 import { useSettingsContext } from "@/lib/settings-provider";
 import { PortfolioUpdateTrigger } from "@/pages/dashboard/portfolio-update-trigger";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
@@ -292,6 +293,9 @@ export function DashboardContent({
             minDomainSpanRatio={chartMinDomainSpanRatio}
             netContributionMaxDomainSpanRatio={chartNetContributionMaxDomainSpanRatio}
             color="var(--investments)"
+            onSelectRange={(from, to) =>
+              period.selectRange({ from: parseLocalDate(from), to: parseLocalDate(to) })
+            }
           />
           {valuationHistory && chartData.length > 0 && (
             <div className="flex w-full justify-center">

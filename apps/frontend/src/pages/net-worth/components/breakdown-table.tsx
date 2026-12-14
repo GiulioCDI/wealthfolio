@@ -8,9 +8,10 @@ import {
   CollapsibleTrigger,
 } from "@wealthfolio/ui/components/ui/collapsible";
 import { Icons } from "@wealthfolio/ui/components/ui/icons";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CompositionBar } from "./composition-bar";
+import { RowPreview } from "./row-preview";
 import {
   deriveChange,
   formatChangePercent,
@@ -60,6 +61,8 @@ interface RowProps {
   change: Change | null;
   currency: string;
   negative?: boolean;
+  /** Whether the row's preview is open. */
+  expanded?: boolean;
   onClick?: () => void;
 }
 
@@ -71,6 +74,7 @@ function BreakdownRow({
   change,
   currency,
   negative,
+  expanded,
   onClick,
 }: RowProps) {
   const formatting = useNumberFormatting();
@@ -85,6 +89,7 @@ function BreakdownRow({
       className={`${ROW_GRID} py-2 ${interactive}`}
       onClick={onClick}
       role={onClick ? "button" : undefined}
+      aria-expanded={onClick ? !!expanded : undefined}
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={
         onClick
@@ -121,7 +126,11 @@ interface BreakdownTableProps {
   currency: string;
   periodLabel: string;
   isIncomplete?: boolean;
+  /** Opens the full list for a row ("View all"). */
   onSelect: (selected: SelectedCategory) => void;
+  /** Period the row previews cover: start (undefined for all time) through `dateTo`. */
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 export function BreakdownTable({
@@ -131,7 +140,22 @@ export function BreakdownTable({
   periodLabel,
   isIncomplete = false,
   onSelect,
+  dateFrom,
+  dateTo,
 }: BreakdownTableProps) {
+  // A clicked row expands in place to preview its largest items.
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
+  const toggle = (key: string) => setExpandedKey((current) => (current === key ? null : key));
+  const preview = (selected: SelectedCategory) =>
+    expandedKey === selected.key ? (
+      <RowPreview
+        selected={selected}
+        currency={currency}
+        dateFrom={dateFrom}
+        dateTo={dateTo}
+        onViewAll={() => onSelect(selected)}
+      />
+    ) : null;
   const { t } = useTranslation();
   const hasLiabilities = data.liabilities.total > 0 || data.liabilities.breakdown.length > 0;
   const canCompare = history.length >= 2;
@@ -187,31 +211,35 @@ export function BreakdownTable({
               </div>
 
               <div className={`${SHARED_GRID} divide-border/40 divide-y`}>
-                {data.assets.breakdown.map((item) => (
-                  <BreakdownRow
-                    key={item.category}
-                    name={item.name}
-                    dotColor={CATEGORY_CSS_COLORS[item.category] ?? "var(--muted-foreground)"}
-                    value={item.value}
-                    percentOfSection={
-                      data.assets.total > 0 ? (item.value / data.assets.total) * 100 : 0
-                    }
-                    change={
-                      canCompare ? deriveChange(seriesFor(history, item.category), false) : null
-                    }
-                    currency={currency}
-                    onClick={() =>
-                      onSelect({
-                        key: item.category,
-                        name: item.name,
-                        value: item.value,
-                        isLiability: false,
-                        isInvestment: item.category === "investments",
-                        children: item.children ?? [],
-                      })
-                    }
-                  />
-                ))}
+                {data.assets.breakdown.map((item) => {
+                  const selected: SelectedCategory = {
+                    key: item.category,
+                    name: item.name,
+                    value: item.value,
+                    isLiability: false,
+                    isInvestment: item.category === "investments",
+                    children: item.children ?? [],
+                  };
+                  return (
+                    <Fragment key={item.category}>
+                      <BreakdownRow
+                        name={item.name}
+                        dotColor={CATEGORY_CSS_COLORS[item.category] ?? "var(--muted-foreground)"}
+                        value={item.value}
+                        percentOfSection={
+                          data.assets.total > 0 ? (item.value / data.assets.total) * 100 : 0
+                        }
+                        change={
+                          canCompare ? deriveChange(seriesFor(history, item.category), false) : null
+                        }
+                        currency={currency}
+                        expanded={expandedKey === selected.key}
+                        onClick={() => toggle(selected.key)}
+                      />
+                      {preview(selected)}
+                    </Fragment>
+                  );
+                })}
               </div>
             </CollapsibleContent>
           </Collapsible>
@@ -254,43 +282,44 @@ export function BreakdownTable({
                   {data.liabilities.breakdown.map((item, index) => {
                     const key = item.assetId ?? `${item.category}-${index}`;
                     const series = item.assetId ? seriesFor(history, item.assetId) : [];
+                    const selected: SelectedCategory | null = item.assetId
+                      ? {
+                          key: item.assetId,
+                          name: item.name,
+                          value: item.value,
+                          isLiability: true,
+                          isInvestment: false,
+                          firstValueDate: item.firstValueDate,
+                          children: [],
+                        }
+                      : null;
                     return (
-                      <BreakdownRow
-                        key={key}
-                        name={item.name}
-                        dotColor={CATEGORY_CSS_COLORS.liabilities}
-                        value={item.value}
-                        negative
-                        percentOfSection={
-                          data.liabilities.total > 0
-                            ? (item.value / data.liabilities.total) * 100
-                            : 0
-                        }
-                        change={
-                          series.length >= 2
-                            ? deriveChange(
-                                series,
-                                true,
-                                hadBalanceBefore(history, item.firstValueDate),
-                              )
-                            : null
-                        }
-                        currency={currency}
-                        onClick={
-                          item.assetId
-                            ? () =>
-                                onSelect({
-                                  key: item.assetId!,
-                                  name: item.name,
-                                  value: item.value,
-                                  isLiability: true,
-                                  isInvestment: false,
-                                  firstValueDate: item.firstValueDate,
-                                  children: [],
-                                })
-                            : undefined
-                        }
-                      />
+                      <Fragment key={key}>
+                        <BreakdownRow
+                          name={item.name}
+                          dotColor={CATEGORY_CSS_COLORS.liabilities}
+                          value={item.value}
+                          negative
+                          percentOfSection={
+                            data.liabilities.total > 0
+                              ? (item.value / data.liabilities.total) * 100
+                              : 0
+                          }
+                          change={
+                            series.length >= 2
+                              ? deriveChange(
+                                  series,
+                                  true,
+                                  hadBalanceBefore(history, item.firstValueDate),
+                                )
+                              : null
+                          }
+                          currency={currency}
+                          expanded={!!selected && expandedKey === selected.key}
+                          onClick={selected ? () => toggle(selected.key) : undefined}
+                        />
+                        {selected && preview(selected)}
+                      </Fragment>
                     );
                   })}
                 </div>

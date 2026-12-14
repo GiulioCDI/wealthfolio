@@ -1115,5 +1115,16 @@
     "saveCategoryFirst": "Speichern Sie zuerst die Kategorie und ändern Sie dann Typ oder Konto.",
     "typeNotForAccount": "Dieser Typ ist für dieses Konto nicht verfügbar.",
     "amountRequired": "Ein Betrag ist erforderlich."
+  },
+  "obligationsCard": {
+    "title": "Verpflichtungen",
+    "totalOwed": "Gesamt geschuldet",
+    "creditCard": "Kreditkarte",
+    "loan": "Darlehen",
+    "paidOff": "Abbezahlt",
+    "borrowing": "Margin / Kreditlinie",
+    "owedToday": "Heute offen",
+    "owedOn": "Offen am {{date}}",
+    "nothingOwed": "Am Ende dieses Zeitraums war nichts offen."
   }
 }

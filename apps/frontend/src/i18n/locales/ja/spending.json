@@ -1103,5 +1103,16 @@
     "saveCategoryFirst": "先にカテゴリを保存してから、タイプまたは口座を変更してください。",
     "typeNotForAccount": "このタイプはこの口座では使用できません。",
     "amountRequired": "金額は必須です。"
+  },
+  "obligationsCard": {
+    "title": "支払い義務",
+    "totalOwed": "未払い合計",
+    "creditCard": "クレジットカード",
+    "loan": "ローン",
+    "paidOff": "完済",
+    "borrowing": "信用取引 / 与信枠",
+    "owedToday": "本日の未払い",
+    "owedOn": "{{date}}時点の未払い",
+    "nothingOwed": "この期間の終わりに未払いはありませんでした。"
   }
 }

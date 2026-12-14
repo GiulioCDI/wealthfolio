@@ -96,7 +96,8 @@
       "net_worth": "Patrimonio netto",
       "net_worth_label": "Patrimonio netto:",
       "assets_label": "Asset:",
-      "liabilities_label": "Passività:"
+      "liabilities_label": "Passività:",
+      "select_day_hint": "Clicca per il dettaglio di questo giorno · trascina per scegliere un periodo"
     },
     "breakdown_table": {
       "change_over": "Variazione su {{period}}",
@@ -112,7 +113,8 @@
       "over_period": "su {{period}}",
       "trend_period": "Andamento · {{period}}",
       "items": "Voci",
-      "view_details": "Vedi dettagli"
+      "view_details": "Vedi dettagli",
+      "transactions": "Transazioni ({{count}})"
     },
     "trend": {
       "not_enough_history": "Storico insufficiente"
@@ -141,7 +143,14 @@
     },
     "days_ago_one": "{{count}}g fa",
     "days_ago_many": "{{count}}g fa",
-    "days_ago_other": "{{count}}g fa"
+    "days_ago_other": "{{count}}g fa",
+    "back_to_period_end": "Torna alla fine del periodo",
+    "row_preview": {
+      "largest_transactions": "Transazioni più grandi del periodo",
+      "largest_items": "Voci principali",
+      "empty": "Niente in questo periodo",
+      "view_all": "Vedi tutto ({{count}})"
+    }
   },
   "highlights": {
     "movers": "Variazioni principali",

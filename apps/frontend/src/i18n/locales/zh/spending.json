@@ -1103,5 +1103,16 @@
     "saveCategoryFirst": "请先保存类别，再修改类型或账户。",
     "typeNotForAccount": "此账户不支持该类型。",
     "amountRequired": "金额为必填项。"
+  },
+  "obligationsCard": {
+    "title": "待还款项",
+    "totalOwed": "欠款总额",
+    "creditCard": "信用卡",
+    "loan": "贷款",
+    "paidOff": "已还清",
+    "borrowing": "保证金 / 信用额度",
+    "owedToday": "今日欠款",
+    "owedOn": "{{date}} 欠款",
+    "nothingOwed": "本期末没有欠款。"
   }
 }

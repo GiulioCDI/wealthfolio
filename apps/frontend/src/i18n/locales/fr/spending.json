@@ -1174,5 +1174,16 @@
     "saveCategoryFirst": "Enregistrez d’abord la catégorie, puis changez le type ou le compte.",
     "typeNotForAccount": "Ce type n’est pas disponible pour ce compte.",
     "amountRequired": "Le montant est requis."
+  },
+  "obligationsCard": {
+    "title": "Obligations",
+    "totalOwed": "Total dû",
+    "creditCard": "Carte de crédit",
+    "loan": "Prêt",
+    "paidOff": "Remboursé",
+    "borrowing": "Marge / marge de crédit",
+    "owedToday": "Dû aujourd'hui",
+    "owedOn": "Dû au {{date}}",
+    "nothingOwed": "Rien n'était dû à la fin de cette période."
   }
 }

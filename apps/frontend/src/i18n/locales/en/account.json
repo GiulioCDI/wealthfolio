@@ -166,5 +166,10 @@
     "irr_hover_hint": " Hover the value to see the selected-period IRR."
   },
   "more_count_one": "+{{count}} more",
-  "more_count_other": "+{{count}} more"
+  "more_count_other": "+{{count}} more",
+  "liability_overview": {
+    "owed": "Amount owed",
+    "paid_off": "Paid off",
+    "change_in_period": "over this period"
+  }
 }

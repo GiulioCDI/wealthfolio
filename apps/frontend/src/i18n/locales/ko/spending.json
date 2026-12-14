@@ -1103,5 +1103,16 @@
     "saveCategoryFirst": "카테고리를 먼저 저장한 다음 유형이나 계좌를 변경하세요.",
     "typeNotForAccount": "이 유형은 이 계좌에서 사용할 수 없습니다.",
     "amountRequired": "금액은 필수입니다."
+  },
+  "obligationsCard": {
+    "title": "지급 의무",
+    "totalOwed": "총 미지급액",
+    "creditCard": "신용카드",
+    "loan": "대출",
+    "paidOff": "상환 완료",
+    "borrowing": "증거금 / 신용한도",
+    "owedToday": "오늘 기준 미결제",
+    "owedOn": "{{date}} 기준 미결제",
+    "nothingOwed": "이 기간 말에는 미결제 금액이 없었습니다."
   }
 }

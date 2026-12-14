@@ -1115,5 +1115,16 @@
     "saveCategoryFirst": "Save the category first, then change the type or account.",
     "typeNotForAccount": "This type isn't available for this account.",
     "amountRequired": "Amount is required."
+  },
+  "obligationsCard": {
+    "title": "Obligations",
+    "totalOwed": "Total owed",
+    "creditCard": "Credit card",
+    "loan": "Loan",
+    "paidOff": "Paid off",
+    "borrowing": "Margin / credit line",
+    "owedToday": "Owed today",
+    "owedOn": "Owed on {{date}}",
+    "nothingOwed": "Nothing was owed at the end of this period."
   }
 }

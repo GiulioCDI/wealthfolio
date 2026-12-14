@@ -1174,5 +1174,16 @@
     "saveCategoryFirst": "Guarde primero la categoría y luego cambie el tipo o la cuenta.",
     "typeNotForAccount": "Este tipo no está disponible para esta cuenta.",
     "amountRequired": "El importe es obligatorio."
+  },
+  "obligationsCard": {
+    "title": "Obligaciones",
+    "totalOwed": "Total adeudado",
+    "creditCard": "Tarjeta de crédito",
+    "loan": "Préstamo",
+    "paidOff": "Pagado",
+    "borrowing": "Margen / línea de crédito",
+    "owedToday": "Adeudado hoy",
+    "owedOn": "Adeudado al {{date}}",
+    "nothingOwed": "No se debía nada al final de este período."
   }
 }
