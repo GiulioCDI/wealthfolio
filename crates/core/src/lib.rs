@@ -17,7 +17,6 @@ pub mod exports;
 pub mod fx;
 pub mod goals;
 pub mod health;
-pub mod ingest;
 pub mod limits;
 pub mod lots;
 pub mod planning;

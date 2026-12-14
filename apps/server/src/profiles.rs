@@ -342,25 +342,11 @@ impl WebProfiles {
         let _ = runtime.profile_binding.set((self.registry.clone(), id));
         self.runtimes.lock().await.insert(id, runtime.clone());
         crate::scheduler::start_background_workers(runtime.clone());
-        // The inbox is the default profile's: one folder, one set of accounts.
-        if self.registry.default_id().ok() == Some(id) {
-            crate::ingest_worker::start_ingest_worker(runtime.clone());
-        }
         Ok(runtime)
     }
     pub fn start_connected_profiles(self: &Arc<Self>) {
         let root = self.clone();
         tokio::spawn(async move {
-            // The inbox watcher lives in the default profile's runtime, which otherwise
-            // starts only on the first request; start it now so files are picked up
-            // without anyone opening the app.
-            if crate::ingest_worker::ingest_enabled() {
-                if let Ok(default_id) = root.registry.default_id() {
-                    if let Err((status, _)) = root.runtime(default_id).await {
-                        tracing::warn!(%status, "Ingest profile startup deferred");
-                    }
-                }
-            }
             if let Ok(profiles) = root.registry.list() {
                 for profile in profiles {
                     if root
