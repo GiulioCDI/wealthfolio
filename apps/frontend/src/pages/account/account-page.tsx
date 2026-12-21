@@ -117,6 +117,7 @@ import { AccountContributionLimit } from "./account-contribution-limit";
 import { AccountHeaderDetails } from "./account-header-details";
 import AccountHoldings from "./account-holdings";
 import AccountMetrics from "./account-metrics";
+import { LiabilityOverview } from "./liability-overview";
 import {
   buildCashAuditReviewTarget,
   getCurrentNegativeCashRun,
@@ -1092,6 +1093,16 @@ const AccountPage = () => {
         </div>
       </PageHeader>
       <PageContent>
+        {isLiabilityAccount && !hasHoldings && (
+          <LiabilityOverview
+            accountId={id}
+            currency={account?.currency ?? baseCurrency}
+            dateFrom={dateRange?.from}
+            timezone={appTimezone}
+            interval={selectedIntervalCode}
+            onIntervalSelect={handleIntervalSelect}
+          />
+        )}
         {hasHoldings && !isHoldingsLoading ? (
           <>
             <div className="grid grid-cols-1 gap-4 pt-0 lg:grid-cols-3">

@@ -52,6 +52,8 @@ import { cardSurfaceClassName } from "@wealthfolio/ui/components/ui/card";
 import { statusSurfaceVariants } from "@wealthfolio/ui/components/ui/status-surface";
 import { DashboardSectionHeader } from "@/components/dashboard-section";
 import { cn } from "@/lib/utils";
+import { useLiabilities } from "@/hooks/use-liabilities";
+import { LiabilitiesSummary } from "./liabilities-summary";
 import { AccountOrderDialog } from "./account-order-dialog";
 
 type AccountSorting = "value" | "name" | "custom";
@@ -573,6 +575,7 @@ export const AccountsSummary = React.memo(
       isError: isErrorAccounts,
       error: errorAccounts,
     } = useAccounts({ accountPurpose: AccountPurpose.PERFORMANCE, filterActive: false });
+    const { items: liabilityItems } = useLiabilities();
 
     const accounts = useMemo(
       () =>
@@ -966,7 +969,12 @@ export const AccountsSummary = React.memo(
           action={
             <ViewMenu
               label={t("dashboard:accounts_view.label")}
-              disabled={isLoadingAccounts || combinedAccountViews.length === 0}
+              // Card-only users still see liabilities, which also follow the grouping.
+              disabled={
+                isLoadingAccounts ||
+                (combinedAccountViews.length === 0 &&
+                  (selectedAccountIds !== undefined || liabilityItems.length === 0))
+              }
               open={menuOpen}
               onOpenChange={setMenuOpen}
             >
@@ -1016,7 +1024,10 @@ export const AccountsSummary = React.memo(
             </AlertDescription>
           </Alert>
         )}
-        <div className="space-y-2 md:space-y-3">{renderedContent}</div>
+        <div className="space-y-2 md:space-y-3">
+          {renderedContent}
+          {selectedAccountIds === undefined && <LiabilitiesSummary grouped={grouping !== "none"} />}
+        </div>
         {reordering && (
           <AccountOrderDialog
             accounts={accountsToReorder()}
